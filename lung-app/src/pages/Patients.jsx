@@ -1,4 +1,4 @@
-// pages/Patients.jsx - Version avec noms algériens
+// pages/Patients.jsx - Version responsive complète
 import { useState, useRef, useEffect } from 'react';
 import { 
   Users, 
@@ -21,7 +21,24 @@ import {
   AlertTriangle
 } from 'lucide-react';
 
+// Hook personnalisé pour la taille d'écran
+function useWindowSize() {
+  const [windowSize, setWindowSize] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1200,
+  });
+  useEffect(() => {
+    const handleResize = () => setWindowSize({ width: window.innerWidth });
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+  return windowSize;
+}
+
 export default function Patients() {
+  const { width } = useWindowSize();
+  const isMobile = width < 768;
+  const isTablet = width >= 768 && width < 1024;
+
   const [period, setPeriod] = useState('30');
   const [examType, setExamType] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -31,11 +48,10 @@ export default function Patients() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [patientToDelete, setPatientToDelete] = useState(null);
-  const itemsPerPage = 8;
+  const itemsPerPage = isMobile ? 5 : 8;
   const menuRef = useRef(null);
   const buttonRefs = useRef({});
 
-  // Formulaire nouveau patient
   const [newPatient, setNewPatient] = useState({
     nom: '',
     prenom: '',
@@ -76,9 +92,9 @@ export default function Patients() {
         return { 
           background: '#fef2f2',
           color: '#b91c1c',
-          padding: '3px 8px',
+          padding: isMobile ? '2px 6px' : '3px 8px',
           borderRadius: '4px',
-          fontSize: '10px',
+          fontSize: isMobile ? '9px' : '10px',
           fontWeight: '600',
           display: 'inline-flex',
           alignItems: 'center',
@@ -89,9 +105,9 @@ export default function Patients() {
         return { 
           background: '#fffbeb',
           color: '#b45309',
-          padding: '3px 8px',
+          padding: isMobile ? '2px 6px' : '3px 8px',
           borderRadius: '4px',
-          fontSize: '10px',
+          fontSize: isMobile ? '9px' : '10px',
           fontWeight: '600',
           display: 'inline-flex',
           alignItems: 'center',
@@ -102,9 +118,9 @@ export default function Patients() {
         return { 
           background: '#ecfdf5',
           color: '#047857',
-          padding: '3px 8px',
+          padding: isMobile ? '2px 6px' : '3px 8px',
           borderRadius: '4px',
-          fontSize: '10px',
+          fontSize: isMobile ? '9px' : '10px',
           fontWeight: '600',
           display: 'inline-flex',
           alignItems: 'center',
@@ -116,9 +132,9 @@ export default function Patients() {
 
   const getResultIcon = (type) => {
     switch(type) {
-      case 'elevé': return <AlertTriangle size={9} />;
-      case 'suspect': return <Activity size={9} />;
-      default: return <CheckCircle size={9} />;
+      case 'elevé': return <AlertTriangle size={isMobile ? 8 : 9} />;
+      case 'suspect': return <Activity size={isMobile ? 8 : 9} />;
+      default: return <CheckCircle size={isMobile ? 8 : 9} />;
     }
   };
 
@@ -188,43 +204,26 @@ export default function Patients() {
     });
   };
 
-  // ========== FONCTION CORRIGÉE : ENREGISTREMENT DU NOUVEAU PATIENT ==========
   const saveNewPatient = () => {
-    // Validation
     if (!newPatient.nom.trim() || !newPatient.prenom.trim()) {
       alert('Veuillez remplir le nom et le prénom');
       return;
     }
-
-    // Génération d'un ID unique
     const newId = `P-${String(patientsData.length + 1001).slice(-4)}`;
-    
-    // Formatage de la date d'examen
     let dateExamenValue = newPatient.dateExamen;
     let dateFormatee = '';
     if (dateExamenValue) {
       const dateObj = new Date(dateExamenValue);
       if (!isNaN(dateObj.getTime())) {
-        dateFormatee = dateObj.toLocaleDateString('fr-FR', { 
-          day: '2-digit', 
-          month: 'short', 
-          year: 'numeric' 
-        });
+        dateFormatee = dateObj.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
       } else {
         dateFormatee = dateExamenValue;
       }
     } else {
-      // Date du jour par défaut
       const today = new Date();
       dateExamenValue = today.toISOString().split('T')[0];
-      dateFormatee = today.toLocaleDateString('fr-FR', { 
-        day: '2-digit', 
-        month: 'short', 
-        year: 'numeric' 
-      });
+      dateFormatee = today.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
     }
-
-    // Construction du nouveau patient
     const patient = {
       id: newId,
       nom: `${newPatient.nom.trim()} ${newPatient.prenom.trim()}`,
@@ -238,14 +237,9 @@ export default function Patients() {
       resultatType: 'normal',
       derniereVisite: dateFormatee
     };
-
-    // Ajout en tête de liste
     setPatientsData([patient, ...patientsData]);
-    // Retour à la première page pour voir le nouveau patient
     setCurrentPage(1);
-    // Fermeture de la modale
     setShowAddModal(false);
-    // Réinitialisation du formulaire
     setNewPatient({
       nom: '',
       prenom: '',
@@ -257,7 +251,6 @@ export default function Patients() {
       historiqueMedical: ''
     });
   };
-  // =================================================================
 
   const cancelAdd = () => {
     setShowAddModal(false);
@@ -282,274 +275,145 @@ export default function Patients() {
 
   const stats = [
     { title: 'Total patients', value: patientsData.length.toString(), icon: Users, color: '#151FB7', bgColor: '#eef2ff' },
-    { title: 'Analyses terminées', value: '1 500', icon: CheckCircle, color: '#10b981', bgColor: '#ecfdf5', subtitle: '90% réussite' },
+    { title: 'Analyses terminées', value: '50', icon: CheckCircle, color: '#10b981', bgColor: '#ecfdf5', subtitle: '90% réussite' },
     { title: 'Cas urgents', value: patientsData.filter(p => p.resultatType === 'elevé').length.toString(), icon: AlertCircle, color: '#ef4444', bgColor: '#fef2f2' },
     { title: 'Taux anormal', value: `${Math.round((patientsData.filter(p => p.resultatType !== 'normal').length / patientsData.length) * 100)}%`, icon: TrendingUp, color: '#f59e0b', bgColor: '#fffbeb' },
   ];
 
+  // Styles responsives
+  const containerStyle = {
+    padding: isMobile ? '16px' : isTablet ? '20px 24px' : '24px 28px',
+    backgroundColor: '#f8fafc',
+    minHeight: '100vh',
+    fontFamily: 'system-ui, -apple-system, sans-serif'
+  };
+
+  const statsGridStyle = {
+    display: 'grid',
+    gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
+    gap: isMobile ? '12px' : '14px',
+    marginBottom: '24px'
+  };
+
+  const filterSectionStyle = {
+    backgroundColor: 'white',
+    borderRadius: '10px',
+    padding: isMobile ? '12px' : '14px 18px',
+    marginBottom: '20px',
+    border: '1px solid #e2e8f0'
+  };
+
+  const filterRowStyle = {
+    display: 'flex',
+    flexDirection: isMobile ? 'column' : 'row',
+    gap: isMobile ? '12px' : '14px',
+    alignItems: isMobile ? 'stretch' : 'flex-end'
+  };
+
+  const buttonContainerStyle = {
+    display: 'flex',
+    gap: '10px',
+    flexDirection: isMobile ? 'column' : 'row',
+    width: isMobile ? '100%' : 'auto'
+  };
+
   return (
-    <div style={{ padding: '24px 28px', backgroundColor: '#f8fafc', minHeight: '100vh', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <div style={containerStyle}>
       
-      {/* Modal Ajouter un nouveau patient */}
+      {/* Modal Ajouter un nouveau patient - responsive */}
       {showAddModal && (
         <>
-          <div 
-            onClick={cancelAdd}
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.5)',
-              zIndex: 999,
-              backdropFilter: 'blur(2px)'
-            }}
-          />
+          <div onClick={cancelAdd} style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 999, backdropFilter: 'blur(2px)'
+          }} />
           <div style={{
-            position: 'fixed',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            backgroundColor: 'white',
-            borderRadius: '12px',
-            padding: '20px 24px',
-            width: '90%',
-            maxWidth: '560px',
-            zIndex: 1000,
-            boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
+            position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+            backgroundColor: 'white', borderRadius: '12px', padding: isMobile ? '16px' : '20px 24px',
+            width: isMobile ? '95%' : '90%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto',
+            zIndex: 1000, boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
           }}>
-            <h2 style={{ fontSize: '18px', fontWeight: '600', color: '#0f172a', marginBottom: '4px' }}>
+            <h2 style={{ fontSize: isMobile ? '16px' : '18px', fontWeight: '600', color: '#0f172a', marginBottom: '4px' }}>
               Ajouter un nouveau patient
             </h2>
             <p style={{ fontSize: '11px', color: '#64748b', marginBottom: '16px', borderLeft: '2px solid #151FB7', paddingLeft: '8px' }}>
               Complétez les informations pour le nouveau dossier clinique.
             </p>
 
-            <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b', marginBottom: '10px' }}>
-              Données personnelles
-            </h3>
+            <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b', marginBottom: '10px' }}>Données personnelles</h3>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-              <div>
-                <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Nom</label>
-                <input
-                  type="text"
-                  name="nom"
-                  value={newPatient.nom}
-                  onChange={handleInputChange}
-                  placeholder="Benali"
-                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }}
-                />
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+              <div><label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Nom</label>
+                <input type="text" name="nom" value={newPatient.nom} onChange={handleInputChange} placeholder="Benali"
+                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
               </div>
-              <div>
-                <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Prénom</label>
-                <input
-                  type="text"
-                  name="prenom"
-                  value={newPatient.prenom}
-                  onChange={handleInputChange}
-                  placeholder="Sarah"
-                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }}
-                />
+              <div><label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Prénom</label>
+                <input type="text" name="prenom" value={newPatient.prenom} onChange={handleInputChange} placeholder="Sarah"
+                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-              <div>
-                <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Âge</label>
-                <input
-                  type="number"
-                  name="age"
-                  value={newPatient.age}
-                  onChange={handleInputChange}
-                  min="0"
-                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }}
-                />
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+              <div><label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Âge</label>
+                <input type="number" name="age" value={newPatient.age} onChange={handleInputChange} min="0"
+                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
               </div>
-              <div>
-                <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Sexe</label>
-                <select
-                  name="sexe"
-                  value={newPatient.sexe}
-                  onChange={handleInputChange}
-                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px', backgroundColor: 'white' }}
-                >
-                  <option value="Homme">Homme</option>
-                  <option value="Femme">Femme</option>
+              <div><label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Sexe</label>
+                <select name="sexe" value={newPatient.sexe} onChange={handleInputChange}
+                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px', backgroundColor: 'white' }}>
+                  <option value="Homme">Homme</option><option value="Femme">Femme</option>
                 </select>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
-              <div>
-                <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Téléphone</label>
-                <input
-                  type="tel"
-                  name="telephone"
-                  value={newPatient.telephone}
-                  onChange={handleInputChange}
-                  placeholder="+213 00 00 00 00"
-                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }}
-                />
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
+              <div><label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Téléphone</label>
+                <input type="tel" name="telephone" value={newPatient.telephone} onChange={handleInputChange} placeholder="+213 00 00 00 00"
+                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
               </div>
-              <div>
-                <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Adresse</label>
-                <input
-                  type="text"
-                  name="adresse"
-                  value={newPatient.adresse}
-                  onChange={handleInputChange}
-                  placeholder="Alger"
-                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }}
-                />
+              <div><label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Adresse</label>
+                <input type="text" name="adresse" value={newPatient.adresse} onChange={handleInputChange} placeholder="Alger"
+                  style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
               </div>
             </div>
 
-            <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b', marginBottom: '10px' }}>
-              Informations diagnostique
-            </h3>
+            <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b', marginBottom: '10px' }}>Informations diagnostique</h3>
 
             <div style={{ marginBottom: '12px' }}>
               <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Date examen</label>
-              <input
-                type="date"
-                name="dateExamen"
-                value={newPatient.dateExamen}
-                onChange={handleInputChange}
-                style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }}
-              />
+              <input type="date" name="dateExamen" value={newPatient.dateExamen} onChange={handleInputChange}
+                style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
             </div>
 
             <div style={{ marginBottom: '20px' }}>
               <label style={{ fontSize: '10px', color: '#64748b', display: 'block', marginBottom: '2px' }}>Notes médicales</label>
-              <textarea
-                name="historiqueMedical"
-                value={newPatient.historiqueMedical}
-                onChange={handleInputChange}
-                placeholder="symptômes, observations..."
-                rows="2"
-                style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '11px', resize: 'none', fontFamily: 'inherit' }}
-              />
+              <textarea name="historiqueMedical" value={newPatient.historiqueMedical} onChange={handleInputChange}
+                placeholder="symptômes, observations..." rows="2"
+                style={{ width: '100%', padding: '5px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '11px', resize: 'none', fontFamily: 'inherit' }} />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
-              <button
-                onClick={cancelAdd}
-                style={{
-                  padding: '5px 16px',
-                  border: '1px solid #cbd5e1',
-                  borderRadius: '6px',
-                  backgroundColor: 'white',
-                  color: '#475569',
-                  fontSize: '12px',
-                  fontWeight: '500',
-                  cursor: 'pointer'
-                }}
-              >
-                Annuler
-              </button>
-              <button
-                onClick={saveNewPatient}
-                style={{
-                  padding: '5px 18px',
-                  border: 'none',
-                  borderRadius: '6px',
-                  backgroundColor: '#151FB7',
-                  color: 'white',
-                  fontSize: '12px',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                Enregistrer 
-              </button>
+              <button onClick={cancelAdd} style={{ padding: '5px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: 'white', color: '#475569', fontSize: '12px', fontWeight: '500', cursor: 'pointer' }}>Annuler</button>
+              <button onClick={saveNewPatient} style={{ padding: '5px 18px', border: 'none', borderRadius: '6px', backgroundColor: '#151FB7', color: 'white', fontSize: '12px', fontWeight: '500', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>Enregistrer</button>
             </div>
           </div>
         </>
       )}
 
-      {/* Modal de confirmation de suppression */}
+      {/* Modal suppression */}
       {showDeleteModal && (
         <>
-          <div 
-            onClick={cancelDelete}
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.5)',
-              zIndex: 999,
-              backdropFilter: 'blur(2px)'
-            }}
-          />
-          <div style={{
-            position: 'fixed',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            backgroundColor: 'white',
-            borderRadius: '12px',
-            padding: '20px',
-            width: '90%',
-            maxWidth: '380px',
-            zIndex: 1000,
-            boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
-          }}>
+          <div onClick={cancelDelete} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 999, backdropFilter: 'blur(2px)' }} />
+          <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', backgroundColor: 'white', borderRadius: '12px', padding: '20px', width: isMobile ? '90%' : '380px', zIndex: 1000, boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-              <div style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '50%',
-                backgroundColor: '#fef2f2',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Trash2 size={16} color="#dc2626" />
-              </div>
+              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={16} color="#dc2626" /></div>
               <h3 style={{ fontSize: '16px', fontWeight: '600', color: '#1e293b' }}>Confirmer la suppression</h3>
             </div>
-            <p style={{ fontSize: '12px', color: '#475569', marginBottom: '6px' }}>
-              Êtes-vous sûr de vouloir supprimer ce patient ?
-            </p>
-            <p style={{ fontSize: '13px', fontWeight: '600', color: '#0f172a', marginBottom: '16px', padding: '6px 10px', backgroundColor: '#f8fafc', borderRadius: '6px' }}>
-              {patientToDelete?.nom} ({patientToDelete?.id})
-            </p>
+            <p style={{ fontSize: '12px', color: '#475569', marginBottom: '6px' }}>Êtes-vous sûr de vouloir supprimer ce patient ?</p>
+            <p style={{ fontSize: '13px', fontWeight: '600', color: '#0f172a', marginBottom: '16px', padding: '6px 10px', backgroundColor: '#f8fafc', borderRadius: '6px' }}>{patientToDelete?.nom} ({patientToDelete?.id})</p>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button
-                onClick={cancelDelete}
-                style={{
-                  padding: '5px 16px',
-                  border: '1px solid #cbd5e1',
-                  borderRadius: '6px',
-                  backgroundColor: 'white',
-                  color: '#475569',
-                  fontSize: '12px',
-                  cursor: 'pointer'
-                }}
-              >
-                Annuler
-              </button>
-              <button
-                onClick={confirmDelete}
-                style={{
-                  padding: '5px 16px',
-                  border: 'none',
-                  borderRadius: '6px',
-                  backgroundColor: '#dc2626',
-                  color: 'white',
-                  fontSize: '12px',
-                  cursor: 'pointer'
-                }}
-              >
-                Supprimer
-              </button>
+              <button onClick={cancelDelete} style={{ padding: '5px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: 'white', color: '#475569', fontSize: '12px', cursor: 'pointer' }}>Annuler</button>
+              <button onClick={confirmDelete} style={{ padding: '5px 16px', border: 'none', borderRadius: '6px', backgroundColor: '#dc2626', color: 'white', fontSize: '12px', cursor: 'pointer' }}>Supprimer</button>
             </div>
           </div>
         </>
@@ -557,44 +421,13 @@ export default function Patients() {
 
       {/* En-tête */}
       <div style={{ marginBottom: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'stretch' : 'flex-start', gap: isMobile ? '12px' : 0 }}>
           <div>
-            <h1 style={{ fontSize: '22px', fontWeight: '600', color: '#0f172a', marginBottom: '6px', letterSpacing: '-0.3px' }}>
-              Gestion des patients
-            </h1>
-            
+            <h1 style={{ fontSize: isMobile ? '18px' : '22px', fontWeight: '600', color: '#0f172a', marginBottom: '6px', letterSpacing: '-0.3px' }}>Gestion des patients</h1>
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '6px', 
-              padding: '7px 14px', 
-              border: '1px solid #151FB7', 
-              borderRadius: '6px', 
-              backgroundColor: 'white', 
-              color: '#151FB7', 
-              fontSize: '12px', 
-              fontWeight: '500', 
-              cursor: 'pointer'
-            }}>
-              <Download size={14} /> Exporter
-            </button>
-            <button 
-              onClick={handleAddPatient}
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '6px', 
-                padding: '7px 14px', 
-                border: 'none', 
-                borderRadius: '6px', 
-                backgroundColor: '#151FB7', 
-                color: 'white', 
-                fontSize: '12px', 
-                fontWeight: '500', 
-                cursor: 'pointer'
-              }}>
+          <div style={buttonContainerStyle}>
+            
+            <button onClick={handleAddPatient} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '7px 14px', border: 'none', borderRadius: '6px', backgroundColor: '#151FB7', color: 'white', fontSize: '12px', fontWeight: '500', cursor: 'pointer' }}>
               <Plus size={14} /> Nouveau patient
             </button>
           </div>
@@ -602,179 +435,117 @@ export default function Patients() {
       </div>
 
       {/* Cartes statistiques */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px', marginBottom: '24px' }}>
+      <div style={statsGridStyle}>
         {stats.map((stat, index) => (
-          <div key={index} style={{ 
-            backgroundColor: 'white', 
-            borderRadius: '10px', 
-            padding: '14px 16px', 
-            border: '1px solid #e2e8f0'
-          }}>
+          <div key={index} style={{ backgroundColor: 'white', borderRadius: '10px', padding: isMobile ? '10px 12px' : '14px 16px', border: '1px solid #e2e8f0' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <div style={{ 
-                width: '32px', 
-                height: '32px', 
-                borderRadius: '8px', 
-                backgroundColor: stat.bgColor, 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center' 
-              }}>
-                <stat.icon size={16} color={stat.color} />
+              <div style={{ width: isMobile ? '28px' : '32px', height: isMobile ? '28px' : '32px', borderRadius: '8px', backgroundColor: stat.bgColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <stat.icon size={isMobile ? 14 : 16} color={stat.color} />
               </div>
             </div>
-            <p style={{ color: '#64748b', fontSize: '11px', fontWeight: '500', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.3px' }}>{stat.title}</p>
-            <p style={{ fontSize: '24px', fontWeight: '600', color: '#0f172a' }}>{stat.value}</p>
-            {stat.subtitle && <p style={{ color: '#10b981', fontSize: '10px', marginTop: '4px' }}>{stat.subtitle}</p>}
+            <p style={{ color: '#64748b', fontSize: isMobile ? '10px' : '11px', fontWeight: '500', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.3px' }}>{stat.title}</p>
+            <p style={{ fontSize: isMobile ? '20px' : '24px', fontWeight: '600', color: '#0f172a' }}>{stat.value}</p>
+            {stat.subtitle && <p style={{ color: '#10b981', fontSize: '9px', marginTop: '4px' }}>{stat.subtitle}</p>}
           </div>
         ))}
       </div>
 
       {/* Section filtres */}
-      <div style={{ backgroundColor: 'white', borderRadius: '10px', padding: '14px 18px', marginBottom: '20px', border: '1px solid #e2e8f0' }}>
+      <div style={filterSectionStyle}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Filter size={14} color="#151FB7" />
             <h3 style={{ fontSize: '13px', fontWeight: '600', color: '#1e293b' }}>Filtres</h3>
           </div>
-          <button 
-            onClick={clearFilters}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '4px', 
-              padding: '4px 10px', 
-              border: '1px solid #e2e8f0', 
-              borderRadius: '5px', 
-              backgroundColor: '#f8fafc', 
-              color: '#64748b', 
-              fontSize: '10px', 
-              cursor: 'pointer'
-            }}
-          >
+          <button onClick={clearFilters} style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', border: '1px solid #e2e8f0', borderRadius: '5px', backgroundColor: '#f8fafc', color: '#64748b', fontSize: '10px', cursor: 'pointer' }}>
             <X size={10} /> Effacer les filtres
           </button>
         </div>
         
-        <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <div style={{ flex: 1, minWidth: '150px' }}>
+        <div style={filterRowStyle}>
+          <div style={{ flex: 1, minWidth: isMobile ? '100%' : '150px' }}>
             <label style={{ fontSize: '10px', color: '#64748b', marginBottom: '4px', display: 'block', fontWeight: '500' }}>Période</label>
-            <select 
-              value={period} 
-              onChange={(e) => setPeriod(e.target.value)}
-              style={{ padding: '6px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', backgroundColor: 'white', fontSize: '12px', width: '100%' }}
-            >
-              <option value="7">7 derniers jours</option>
-              <option value="30">30 derniers jours</option>
-              <option value="90">90 derniers jours</option>
+            <select value={period} onChange={(e) => setPeriod(e.target.value)} style={{ padding: '6px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', backgroundColor: 'white', fontSize: '12px', width: '100%' }}>
+              <option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option>
             </select>
           </div>
-          
-          <div style={{ flex: 1, minWidth: '150px' }}>
+          <div style={{ flex: 1, minWidth: isMobile ? '100%' : '150px' }}>
             <label style={{ fontSize: '10px', color: '#64748b', marginBottom: '4px', display: 'block', fontWeight: '500' }}>Type examen</label>
-            <select 
-              value={examType} 
-              onChange={(e) => setExamType(e.target.value)}
-              style={{ padding: '6px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', backgroundColor: 'white', fontSize: '12px', width: '100%' }}
-            >
-              <option value="all">Tous</option>
-              <option value="ctscan">CT Scan</option>
-              <option value="xray">Radiographie</option>
+            <select value={examType} onChange={(e) => setExamType(e.target.value)} style={{ padding: '6px 10px', border: '1px solid #e2e8f0', borderRadius: '6px', backgroundColor: 'white', fontSize: '12px', width: '100%' }}>
+              <option value="all">Tous</option><option value="ctscan">CT Scan</option><option value="xray">Radiographie</option>
             </select>
           </div>
-
-          <div style={{ flex: 2, minWidth: '220px' }}>
+          <div style={{ flex: 2, minWidth: isMobile ? '100%' : '220px' }}>
             <label style={{ fontSize: '10px', color: '#64748b', marginBottom: '4px', display: 'block', fontWeight: '500' }}>Recherche</label>
             <div style={{ position: 'relative' }}>
               <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-              <input
-                type="text"
-                placeholder="Nom ou ID..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ width: '100%', padding: '6px 10px 6px 32px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }}
-              />
+              <input type="text" placeholder="Nom ou ID..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={{ width: '100%', padding: '6px 10px 6px 32px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
             </div>
           </div>
         </div>
       </div>
 
       {/* Tableau des patients */}
-      <div style={{ backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', minWidth: '800px' }}>
-            <thead>
-              <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#475569' }}>ID</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#475569' }}>Patient</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#475569' }}>Âge / Sexe</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#475569' }}>Date examen</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#475569' }}>Rapport</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#475569' }}>Diagnostic</th>
-                <th style={{ textAlign: 'center', padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#475569', width: '70px' }}>Actions</th>
-               </tr>
-            </thead>
-            <tbody>
-              {paginatedPatients.map((patient) => (
-                <tr key={patient.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: '#151FB7' }}>{patient.id}</td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#eef2ff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <UserCircle size={16} color="#151FB7" />
-                      </div>
-                      <div>
-                        <p style={{ fontSize: '12px', fontWeight: '500', color: '#0f172a' }}>{patient.nom}</p>
-                        <p style={{ fontSize: '9px', color: '#94a3b8' }}>Dernière visite: {patient.derniereVisite}</p>
-                      </div>
+      <div style={{ backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '20px', overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: isMobile ? '11px' : '12px', minWidth: isMobile ? '700px' : '800px' }}>
+          <thead>
+            <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+              <th style={{ textAlign: 'left', padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '10px' : '11px', fontWeight: '600', color: '#475569' }}>ID</th>
+              <th style={{ textAlign: 'left', padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '10px' : '11px', fontWeight: '600', color: '#475569' }}>Patient</th>
+              <th style={{ textAlign: 'left', padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '10px' : '11px', fontWeight: '600', color: '#475569' }}>Âge / Sexe</th>
+              <th style={{ textAlign: 'left', padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '10px' : '11px', fontWeight: '600', color: '#475569' }}>Date examen</th>
+              <th style={{ textAlign: 'left', padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '10px' : '11px', fontWeight: '600', color: '#475569' }}>Rapport</th>
+              <th style={{ textAlign: 'left', padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '10px' : '11px', fontWeight: '600', color: '#475569' }}>Diagnostic</th>
+              <th style={{ textAlign: 'center', padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '10px' : '11px', fontWeight: '600', color: '#475569', width: '70px' }}>Actions</th>
+             </tr>
+          </thead>
+          <tbody>
+            {paginatedPatients.map((patient) => (
+              <tr key={patient.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                <td style={{ padding: isMobile ? '8px 10px' : '12px 16px', fontSize: '11px', fontWeight: '600', color: '#151FB7' }}>{patient.id}</td>
+                <td style={{ padding: isMobile ? '8px 10px' : '12px 16px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: isMobile ? '28px' : '32px', height: isMobile ? '28px' : '32px', borderRadius: '50%', backgroundColor: '#eef2ff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <UserCircle size={isMobile ? 14 : 16} color="#151FB7" />
                     </div>
-                   </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <span style={{ fontSize: '12px', color: '#334155' }}>{patient.age} ans</span>
-                    <span style={{ fontSize: '10px', color: '#94a3b8', marginLeft: '6px' }}>({patient.sexe === 'Femme' ? 'F' : 'H'})</span>
-                   </td>
-                  <td style={{ padding: '12px 16px', fontSize: '12px', color: '#475569' }}>{patient.dateFormatee}</td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <FileText size={12} color="#151FB7" />
-                      <span style={{ fontSize: '11px', color: '#151FB7', fontWeight: '500' }}>Voir rapport</span>
+                    <div>
+                      <p style={{ fontSize: isMobile ? '11px' : '12px', fontWeight: '500', color: '#0f172a' }}>{patient.nom}</p>
+                      <p style={{ fontSize: isMobile ? '8px' : '9px', color: '#94a3b8' }}>Dernière visite: {patient.derniereVisite}</p>
                     </div>
-                   </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <span style={getResultatStyle(patient.resultatType)}>
-                      {getResultIcon(patient.resultatType)}
-                      {patient.resultat} ({patient.pourcentage}%)
-                    </span>
-                   </td>
-                  <td style={{ padding: '12px 16px', textAlign: 'center', position: 'relative' }}>
-                    <button 
-                      ref={el => buttonRefs.current[patient.id] = el}
-                      onClick={(e) => handleMenuToggle(patient.id, e)} 
-                      style={{ 
-                        background: 'none', 
-                        border: 'none', 
-                        cursor: 'pointer', 
-                        padding: '6px 10px',
-                        borderRadius: '6px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                    >
-                      <MoreHorizontal size={16} color="#64748b" />
-                    </button>
-                   </td>
-                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
+                  </div>
+                </td>
+                <td style={{ padding: isMobile ? '8px 10px' : '12px 16px' }}>
+                  <span style={{ fontSize: isMobile ? '11px' : '12px', color: '#334155' }}>{patient.age} ans</span>
+                  <span style={{ fontSize: isMobile ? '9px' : '10px', color: '#94a3b8', marginLeft: '6px' }}>({patient.sexe === 'Femme' ? 'F' : 'H'})</span>
+                </td>
+                <td style={{ padding: isMobile ? '8px 10px' : '12px 16px', fontSize: isMobile ? '11px' : '12px', color: '#475569' }}>{patient.dateFormatee}</td>
+                <td style={{ padding: isMobile ? '8px 10px' : '12px 16px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <FileText size={isMobile ? 11 : 12} color="#151FB7" />
+                    <span style={{ fontSize: isMobile ? '10px' : '11px', color: '#151FB7', fontWeight: '500' }}>Voir rapport</span>
+                  </div>
+                </td>
+                <td style={{ padding: isMobile ? '8px 10px' : '12px 16px' }}>
+                  <span style={getResultatStyle(patient.resultatType)}>
+                    {getResultIcon(patient.resultatType)}
+                    {patient.resultat} ({patient.pourcentage}%)
+                  </span>
+                </td>
+                <td style={{ padding: isMobile ? '8px 10px' : '12px 16px', textAlign: 'center', position: 'relative' }}>
+                  <button ref={el => buttonRefs.current[patient.id] = el} onClick={(e) => handleMenuToggle(patient.id, e)} 
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
+                    <MoreHorizontal size={isMobile ? 14 : 16} color="#64748b" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        
         {/* Pagination */}
         {totalPages > 1 && (
-          <div style={{ padding: '10px 16px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fafcff' }}>
+          <div style={{ padding: isMobile ? '8px 12px' : '10px 16px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', backgroundColor: '#fafcff' }}>
             <p style={{ fontSize: '11px', color: '#64748b' }}>{startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredPatients.length)} / {filteredPatients.length}</p>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <button onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))} disabled={currentPage === 1} style={{ padding: '5px 12px', border: '1px solid #e2e8f0', borderRadius: '6px', backgroundColor: 'white', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', opacity: currentPage === 1 ? 0.5 : 1, display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px' }}>
@@ -789,67 +560,18 @@ export default function Patients() {
         )}
       </div>
 
-      {/* Menu déroulant */}
+      {/* Menu contextuel */}
       {openMenuId && (() => {
         const patient = patientsData.find(p => p.id === openMenuId);
         if (!patient) return null;
         return (
-          <div 
-            ref={menuRef}
-            style={{ 
-              position: 'fixed', 
-              top: menuPosition.top,
-              right: menuPosition.right,
-              backgroundColor: 'white', 
-              border: '1px solid #e2e8f0', 
-              borderRadius: '8px', 
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)', 
-              zIndex: 1000,
-              minWidth: '140px',
-              overflow: 'hidden'
-            }}
-          >
-            <button
-              onClick={() => handleConsult(patient)}
-              style={{ 
-                width: '100%', 
-                padding: '10px 14px', 
-                border: 'none', 
-                backgroundColor: 'white', 
-                textAlign: 'left', 
-                cursor: 'pointer', 
-                fontSize: '12px', 
-                color: '#1e293b', 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '8px',
-                transition: 'background 0.15s'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
-            >
+          <div ref={menuRef} style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right, backgroundColor: 'white', border: '1px solid #e2e8f0', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', zIndex: 1000, minWidth: '140px', overflow: 'hidden' }}>
+            <button onClick={() => handleConsult(patient)} style={{ width: '100%', padding: '10px 14px', border: 'none', backgroundColor: 'white', textAlign: 'left', cursor: 'pointer', fontSize: '12px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}>
               <Eye size={14} color="#151FB7" /> Consulter
             </button>
-            <button
-              onClick={() => handleDeleteClick(patient)}
-              style={{ 
-                width: '100%', 
-                padding: '10px 14px', 
-                border: 'none', 
-                backgroundColor: 'white', 
-                textAlign: 'left', 
-                cursor: 'pointer', 
-                fontSize: '12px', 
-                color: '#dc2626', 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '8px',
-                borderTop: '1px solid #f1f5f9',
-                transition: 'background 0.15s'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
-            >
+            <button onClick={() => handleDeleteClick(patient)} style={{ width: '100%', padding: '10px 14px', border: 'none', backgroundColor: 'white', textAlign: 'left', cursor: 'pointer', fontSize: '12px', color: '#dc2626', display: 'flex', alignItems: 'center', gap: '8px', borderTop: '1px solid #f1f5f9' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}>
               <Trash2 size={14} /> Supprimer
             </button>
           </div>
@@ -857,7 +579,7 @@ export default function Patients() {
       })()}
 
       {/* Légende */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '20px', marginTop: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: isMobile ? 'center' : 'flex-end', gap: '16px', marginTop: '8px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#dc2626' }}></span><span style={{ fontSize: '10px', color: '#64748b' }}>Risque élevé</span></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#f59e0b' }}></span><span style={{ fontSize: '10px', color: '#64748b' }}>Suspect</span></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#10b981' }}></span><span style={{ fontSize: '10px', color: '#64748b' }}>Normal</span></div>

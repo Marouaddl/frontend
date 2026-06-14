@@ -1,4 +1,4 @@
-// pages/Rapports.jsx
+// pages/Rapports.jsx - Version responsive
 import { useRef } from 'react';
 import {
   Printer,
@@ -14,7 +14,7 @@ import { toPng } from 'html-to-image';
 import jsPDF from 'jspdf';
 
 export default function Rapports() {
-  const reportRef = useRef(null); // Référence pour le contenu à capturer
+  const reportRef = useRef(null);
 
   const report = {
     id: 'P102',
@@ -59,7 +59,6 @@ export default function Rapports() {
       parcoursPatient:
         "Suivi initié en Octobre 2023 suite à un dépistage systématique révélant une opacité suspecte. Le patient présente un profil à risque élevé (64 ans, 30 paquets-années). Le parcours a inclus une radiographie initiale suivie d'une surveillance scanographique rapprochée.",
     },
-   
   };
 
   const getMaligniteStyle = (pct) => {
@@ -68,7 +67,6 @@ export default function Rapports() {
     return 'bg-green-50 text-green-600 border border-green-200';
   };
 
-  // Fonction de téléchargement PDF
   const downloadPDF = async () => {
     if (!reportRef.current) {
       console.error("Référence non trouvée");
@@ -92,7 +90,7 @@ export default function Rapports() {
         format: 'a4',
       });
 
-      const imgWidth = 190; // largeur en mm (marges latérales)
+      const imgWidth = 190;
       const pageHeight = 277;
       const img = new Image();
       img.src = dataUrl;
@@ -122,18 +120,17 @@ export default function Rapports() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-800 text-[13px] font-['Segoe_UI',system-ui,sans-serif]">
-
+    <div className="min-h-screen bg-transparent text-slate-800 text-[13px] font-['Segoe_UI',system-ui,sans-serif] px-4 sm:px-6 py-4 sm:py-6">
       {/* TOP HEADER */}
-      <div className="pt-4 pb-5">
-        <div className="flex items-center gap-2.5 mb-3.5">
-          <span className="bg-[#E8EDF5] text-[#3B5FC0] text-[11px] font-semibold px-3 py-1 rounded-full tracking-wide">
+      <div className="pt-2 sm:pt-4 pb-4 sm:pb-5">
+        <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-3.5">
+          <span className="bg-[#E8EDF5] text-[#3B5FC0] text-[10px] sm:text-[11px] font-semibold px-3 py-1 rounded-full tracking-wide">
             RAPPORT MEDICAL
           </span>
-          <span className="text-[13px] text-slate-500 font-medium">ID - P102</span>
+          <span className="text-[11px] sm:text-[13px] text-slate-500 font-medium">ID - P102</span>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={() => window.history.back()}
             className="flex items-center gap-1.5 text-slate-700 hover:text-slate-900 font-medium text-sm bg-transparent border-none cursor-pointer p-0 transition-colors"
@@ -142,22 +139,22 @@ export default function Rapports() {
             Retour
           </button>
 
-          <div className="flex gap-2.5">
+          <div className="flex flex-wrap gap-2 sm:gap-2.5">
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 px-4 py-2 border border-slate-300 rounded-lg bg-white text-slate-700 text-[13px] font-medium cursor-pointer hover:bg-slate-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 border border-slate-300 rounded-lg bg-white text-slate-700 text-[11px] sm:text-[13px] font-medium cursor-pointer hover:bg-slate-50 transition-colors"
             >
               <Printer size={14} /> Imprimer
             </button>
             <button 
               onClick={() => alert("Fonctionnalité à venir")}
-              className="flex items-center gap-1.5 px-4 py-2 border border-slate-300 rounded-lg bg-white text-slate-700 text-[13px] font-medium cursor-pointer hover:bg-slate-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 border border-slate-300 rounded-lg bg-white text-slate-700 text-[11px] sm:text-[13px] font-medium cursor-pointer hover:bg-slate-50 transition-colors"
             >
               <Share2 size={14} /> Partager
             </button>
             <button 
               onClick={downloadPDF}
-              className="flex items-center gap-1.5 px-4 py-2 border-none rounded-lg bg-[#1E3A8A] text-white text-[13px] font-medium cursor-pointer hover:bg-blue-900 transition-colors"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 border-none rounded-lg bg-[#1E3A8A] text-white text-[11px] sm:text-[13px] font-medium cursor-pointer hover:bg-blue-900 transition-colors"
             >
               <Download size={14} /> Telecharger le pdf
             </button>
@@ -167,58 +164,58 @@ export default function Rapports() {
 
       <div className="h-px bg-slate-200 mb-5" />
 
-      {/* Contenu à capturer pour le PDF (sans les boutons) */}
+      {/* Contenu à capturer pour le PDF */}
       <div ref={reportRef}>
         {/* Identification + Hôpital */}
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden mb-3.5">
-          <div className="px-4 py-2.5 border-b border-slate-200">
-            <span className="font-semibold text-[13px] text-blue-600">
+          <div className="px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200">
+            <span className="font-semibold text-[11px] sm:text-[13px] text-blue-600">
               Identification et Examen :
             </span>
           </div>
-          <div className="flex items-stretch px-5 py-4">
-            <div className="flex-1 pr-7">
-              <div className="grid grid-cols-2 gap-y-2.5 gap-x-6">
-                <span className="text-[12px] text-slate-500">
+          <div className="flex flex-col md:flex-row items-stretch px-4 sm:px-5 py-3 sm:py-4">
+            <div className="flex-1 pr-0 md:pr-7 mb-4 md:mb-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6">
+                <span className="text-[11px] sm:text-[12px] text-slate-500">
                   Patient : <strong className="text-slate-900 font-semibold">{report.patient.nom}</strong>
                 </span>
-                <span className="text-[12px] text-slate-500">
+                <span className="text-[11px] sm:text-[12px] text-slate-500">
                   Date de 1er examen : <strong className="text-slate-900 font-semibold">{report.patient.datePremierExamen}</strong>
                 </span>
-                <span className="text-[12px] text-slate-500">
+                <span className="text-[11px] sm:text-[12px] text-slate-500">
                   ID : <strong className="text-blue-600 font-semibold">{report.patient.id}</strong>
                 </span>
-                <span className="text-[12px] text-slate-500">
+                <span className="text-[11px] sm:text-[12px] text-slate-500">
                   Date de dernier examen : <strong className="text-slate-900 font-semibold">{report.patient.dateDernierExamen}</strong>
                 </span>
-                <span className="text-[12px] text-slate-500">
+                <span className="text-[11px] sm:text-[12px] text-slate-500">
                   Sexe : <strong className="text-slate-900 font-semibold">{report.patient.sexe}</strong>
                   &nbsp;&nbsp;Age : <strong className="text-slate-900 font-semibold">{report.patient.age} ans</strong>
                 </span>
               </div>
             </div>
-            <div className="w-px bg-slate-200 flex-shrink-0 mx-7" />
+            <div className="hidden md:block w-px bg-slate-200 flex-shrink-0 mx-7" />
           </div>
         </div>
 
-        {/* Deux colonnes : 60% / 40% */}
-        <div className="grid gap-3.5 items-start" style={{ gridTemplateColumns: '60% 1fr' }}>
+        {/* Deux colonnes : 1fr sur mobile, 60% / 40% sur desktop */}
+        <div className="grid grid-cols-1 md:grid-cols-[60%_1fr] gap-3.5 items-start">
           {/* Colonne gauche */}
           <div className="flex flex-col gap-2.5">
             {/* Situation Actuelle */}
             <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
-                <Activity size={14} className="text-blue-600" />
-                <span className="font-semibold text-[13px] text-slate-900">Situation Actuelle du Patient :</span>
+              <div className="px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200 flex items-center gap-2">
+                <Activity size={14} className="text-blue-600 flex-shrink-0" />
+                <span className="font-semibold text-[11px] sm:text-[13px] text-slate-900">Situation Actuelle du Patient :</span>
               </div>
-              <div className="px-4 py-3.5">
-                <p className="text-[12.5px] leading-relaxed text-slate-700 mb-1.5">
+              <div className="px-3 sm:px-4 py-3 sm:py-3.5">
+                <p className="text-[11px] sm:text-[12.5px] leading-relaxed text-slate-700 mb-1.5">
                   {report.situationActuelle.description}
                 </p>
-                <p className="text-[12px] text-slate-500 leading-relaxed mb-3.5">
+                <p className="text-[11px] sm:text-[12px] text-slate-500 leading-relaxed mb-3.5">
                   {report.situationActuelle.morphologie}
                 </p>
-                <span className="font-bold text-[13px] text-red-600 block mb-1.5">
+                <span className="font-bold text-[12px] sm:text-[13px] text-red-600 block mb-1.5">
                   Malignité IA : {report.situationActuelle.maligniteIA}%
                 </span>
                 <div className="h-1.5 rounded-full bg-red-100 overflow-hidden">
@@ -229,36 +226,36 @@ export default function Rapports() {
 
             {/* CT-Scan Thoracique */}
             <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <div className="px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ScanLine size={14} className="text-blue-600" />
-                  <span className="font-semibold text-[13px] text-slate-900">Ct-scan thoracique :</span>
+                  <ScanLine size={14} className="text-blue-600 flex-shrink-0" />
+                  <span className="font-semibold text-[11px] sm:text-[13px] text-slate-900">Ct-scan thoracique :</span>
                 </div>
-                <span className="text-[12px] text-slate-500">{report.ctScan.date}</span>
+                <span className="text-[11px] sm:text-[12px] text-slate-500">{report.ctScan.date}</span>
               </div>
-              <div className="px-4 py-3.5">
-                <table className="w-full border-collapse text-[11.5px]">
+              <div className="px-2 sm:px-4 py-2 sm:py-3.5 overflow-x-auto">
+                <table className="min-w-[400px] w-full border-collapse text-[10px] sm:text-[11.5px]">
                   <thead>
                     <tr className="border-b border-slate-200">
-                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[10px] uppercase">Id nodule</th>
-                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[10px] uppercase">Localisation</th>
-                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[10px] uppercase">Taille</th>
-                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[10px] uppercase">Malignité</th>
+                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[9px] sm:text-[10px] uppercase">Id nodule</th>
+                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[9px] sm:text-[10px] uppercase">Localisation</th>
+                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[9px] sm:text-[10px] uppercase">Taille</th>
+                      <th className="text-left px-1.5 py-1 text-slate-400 font-semibold text-[9px] sm:text-[10px] uppercase">Malignité</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.ctScan.nodules.map((n) => (
                       <tr key={n.id} className="border-b border-slate-100">
-                        <td className="px-1.5 py-1.5 text-blue-600 font-semibold">{n.id}</td>
-                        <td className="px-1.5 py-1.5 text-slate-500">
+                        <td className="px-1.5 py-1.5 text-blue-600 font-semibold text-[10px] sm:text-[11px]">{n.id}</td>
+                        <td className="px-1.5 py-1.5 text-slate-500 text-[10px] sm:text-[11px]">
                           <span className="flex items-center gap-1">
-                            <MapPin size={10} className="text-slate-400" />
+                            <MapPin size={10} className="text-slate-400 flex-shrink-0" />
                             {n.localisation}
                           </span>
                         </td>
-                        <td className="px-1.5 py-1.5 text-slate-700 font-medium">{n.taille}</td>
+                        <td className="px-1.5 py-1.5 text-slate-700 font-medium text-[10px] sm:text-[11px]">{n.taille}</td>
                         <td className="px-1.5 py-1.5">
-                          <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${getMaligniteStyle(n.malignite)}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10.5px] font-bold ${getMaligniteStyle(n.malignite)}`}>
                             {n.malignite}%
                           </span>
                         </td>
@@ -274,21 +271,25 @@ export default function Rapports() {
           <div className="flex flex-col gap-2.5">
             {/* Synthèse clinique */}
             <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-slate-200 flex items-center gap-2">
-                <ClipboardList size={14} className="text-blue-600" />
-                <span className="font-semibold text-[13px] text-slate-900">Synthese clinique :</span>
+              <div className="px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200 flex items-center gap-2">
+                <ClipboardList size={14} className="text-blue-600 flex-shrink-0" />
+                <span className="font-semibold text-[11px] sm:text-[13px] text-slate-900">Synthese clinique :</span>
               </div>
-              <div className="px-4 py-3.5 flex flex-col gap-2">
-                <p className="text-[12px] leading-[1.75] text-slate-700">{report.syntheseClinique.description}</p>
-                <p className="text-[12px] leading-[1.7] text-slate-700">{report.syntheseClinique.recommandation}</p>
-                <p className="text-[12px] leading-[1.7] text-slate-700">
+              <div className="px-3 sm:px-4 py-3 sm:py-3.5 flex flex-col gap-2">
+                <p className="text-[11px] sm:text-[12px] leading-[1.6] sm:leading-[1.75] text-slate-700">
+                  {report.syntheseClinique.description}
+                </p>
+                <p className="text-[11px] sm:text-[12px] leading-[1.6] sm:leading-[1.7] text-slate-700">
+                  {report.syntheseClinique.recommandation}
+                </p>
+                <p className="text-[11px] sm:text-[12px] leading-[1.6] sm:leading-[1.7] text-slate-700">
                   <strong className="font-semibold">Parcours Patient :</strong>{' '}
                   {report.syntheseClinique.parcoursPatient}
                 </p>
               </div>
             </div>
 
-            {/* Validation médicale (ajoutée pour compléter) */}
+            {/* Validation médicale (optionnel, laissé vide pour garder la structure) */}
             
           </div>
         </div>

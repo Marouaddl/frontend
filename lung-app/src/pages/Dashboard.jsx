@@ -9,8 +9,8 @@ import {
 export default function Dashboard() {
   // ── KPIs (essentiels) ──
   const kpis = [
-    { label: 'Images analysées', value: '1 462', unit: '(X‑Ray: 892 / CT: 570)', change: '+12%', icon: ScanLine, color: 'blue' },
-    { label: 'Patients dépistés', value: '2 187', change: '+8%', icon: Users, color: 'teal' },
+    { label: 'Images analysées', value: '62', unit: '(CT)', change: '+12%', icon: ScanLine, color: 'blue' },
+    { label: 'Patients dépistés', value: '70', change: '+8%', icon: Users, color: 'teal' },
     { label: 'Cas suspects', value: '34', change: '+5', icon: AlertTriangle, color: 'red' },
     { label: 'Précision IA (globale)', value: '94,8%', change: '+1,2%', icon: Activity, color: 'green' },
     { label: 'Nodules détectés', value: '428', change: '+23', icon: Microscope, color: 'purple' },
@@ -20,8 +20,8 @@ export default function Dashboard() {
   // ── Données pour les modèles IA ──
   const aiModels = [
     { name: 'Classification', role: 'Cancer vs Non‑cancer', description: 'Détermine si la lésion est maligne', metric: 'AUC 0,96', icon: Brain },
-    { name: 'Détection', role: 'Localisation des nodules', description: 'Identifie la position exacte', metric: 'IoU 0,89', icon: AlertTriangle },
-    { name: 'Segmentation', role: 'Contour précis & taille', description: 'Mesure volume et marges', metric: 'Dice 0,92', icon: Activity },
+    { name: 'Détection', role: 'Localisation des nodules', description: 'Identifie la position exacte', metric: 'CPM 0,92', icon: AlertTriangle },
+    { name: 'Segmentation', role: 'Contour précis & taille', description: 'Mesure volume et marges', metric: 'Dice 0,82', icon: Activity },
   ];
 
   // ── Analyses récentes (anonymisées) ──
